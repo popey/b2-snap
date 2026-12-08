@@ -86,7 +86,10 @@ parts:
       sed -i 's|RMT_ENABLED=1|RMT_ENABLED=0|g' submodules/CMakeLists.txt
       make init RELEASE_MODE=1
       cd build/r.linux
-      ninja
+      # Build the shipped application and its dependencies/assets. The default
+      # target also builds an unrelated ImGui test-suite executable whose
+      # pinned debug-break macro does not compile on ARM64.
+      ninja b2
       cp ./src/b2/b2 $CRAFT_PART_INSTALL
       cp -a ./src/b2/assets $CRAFT_PART_INSTALL
       mkdir -p $CRAFT_PART_INSTALL/lib/gtk-4.0
