@@ -126,6 +126,37 @@ jobs:
           path: ${{ steps.build.outputs.snap }}
           retention-days: 7
 
+  build-arm64:
+    if: github.event_name != 'workflow_dispatch' || inputs.diagnostics-run == ''
+    name: Build arm64 snap
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build snap
+        uses: snapcore/action-build@v1
+        id: build
+        with:
+          snapcraft-args: --use-lxd
+      - name: Show log on build failure
+        if: failure()
+        run: cat /home/runner/.local/state/snapcraft/log/snapcraft*.log
+      - name: Review snap
+        uses: diddlesnaps/snapcraft-review-action@v1
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          isClassic: 'false'
+      - name: Upload snap artifact
+        if: steps.build.outputs.snap != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: snap-arm64
+          path: ${{ steps.build.outputs.snap }}
+          retention-days: 7
+
   smoke-test:
     name: 💨 Smoke test (launch + screenshot)
     runs-on: ubuntu-24.04

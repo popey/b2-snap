@@ -9,6 +9,9 @@ description: |
 grade: stable
 confinement: strict
 
+platforms:
+  amd64:
+  arm64:
 
 compression: lzo
 
@@ -77,6 +80,9 @@ parts:
       set -x
       git submodule init
       git submodule update
+      # The ARM DEBUG_BREAK implementation uses raise(SIGTRAP); the pinned
+      # shared_lib header omits their declaration.
+      sed -i '/#include <stdlib.h>/a#include <signal.h>' submodules/shared_lib/include/shared/system.h
       sed -i 's|RMT_ENABLED=1|RMT_ENABLED=0|g' submodules/CMakeLists.txt
       make init RELEASE_MODE=1
       cd build/r.linux
